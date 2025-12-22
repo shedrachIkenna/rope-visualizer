@@ -308,3 +308,205 @@ body {
     padding: 15px 20px;
   }
 }
+
+@media (max-width: 768px) {
+  body {
+    overflow-y: auto;
+    height: auto;
+  }
+
+  #header h1 {
+    font-size: 20px;
+  }
+
+  #header p {
+    font-size: 12px;
+  }
+
+  #container {
+    padding: 10px;
+    gap: 10px;
+    flex-direction: column;
+  }
+
+  #sidebar {
+    min-width: unset;
+    padding: 15px;
+    max-height: 150px;
+    order: 2;
+  }
+
+  #sidebar h2 {
+    font-size: 14px;
+    margin-bottom: 10px;
+  }
+
+  .token-item {
+    padding: 10px 12px;
+    margin: 6px 0;
+  }
+
+  .token-index {
+    font-size: 10px;
+  }
+
+  .token-text {
+    font-size: 14px;
+  }
+
+  #matrix-view {
+    order: 1;
+    padding: 10px;
+    max-height: 60vh;
+    overflow: auto;
+  }
+
+  #controls {
+    padding: 15px;
+    order: 3;
+  }
+
+  .control-label h3 {
+    font-size: 12px;
+  }
+
+  .position-display {
+    font-size: 22px;
+    min-width: 40px;
+  }
+
+  #position-slider {
+    height: 12px;
+  }
+
+  #position-slider::-webkit-slider-thumb {
+    width: 32px;
+    height: 32px;
+  }
+
+  #position-slider::-moz-range-thumb {
+    width: 32px;
+    height: 32px;
+  }
+
+  .tooltip {
+    font-size: 11px;
+    padding: 10px;
+    max-width: 250px;
+  }
+
+  .tooltip-label {
+    width: 80px;
+  }
+}
+
+@media (max-width: 480px) {
+  #header {
+    padding: 10px 15px;
+  }
+
+  #header h1 {
+    font-size: 18px;
+  }
+
+  #header p {
+    font-size: 11px;
+  }
+
+  #container {
+    padding: 8px;
+    gap: 8px;
+  }
+
+  #sidebar {
+    padding: 12px;
+    max-height: 120px;
+  }
+
+  #matrix-view {
+    padding: 8px;
+    max-height: 55vh;
+  }
+
+  #controls {
+    padding: 12px;
+  }
+
+  .position-display {
+    font-size: 20px;
+  }
+
+  #position-slider::-webkit-slider-thumb {
+    width: 36px;
+    height: 36px;
+  }
+
+  #position-slider::-moz-range-thumb {
+    width: 36px;
+    height: 36px;
+  }
+
+  .tooltip {
+    font-size: 10px;
+    padding: 8px;
+    max-width: 200px;
+  }
+
+  .tooltip-label {
+    width: 70px;
+    font-size: 9px;
+  }
+
+  .tooltip-value {
+    font-size: 10px;
+  }
+}
+
+/* Touch-friendly improvements */
+@media (hover: none) and (pointer: coarse) {
+  .token-item {
+    padding: 14px 16px;
+    margin: 10px 0;
+  }
+
+  .clock-cell {
+    cursor: default;
+  }
+
+  #position-slider {
+    height: 14px;
+  }
+
+  #position-slider::-webkit-slider-thumb {
+    width: 40px;
+    height: 40px;
+  }
+
+  #position-slider::-moz-range-thumb {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* Landscape mode optimization for mobile */
+@media (max-width: 768px) and (orientation: landscape) {
+  #container {
+    flex-direction: row;
+  }
+
+  #sidebar {
+    width: 30% !important;
+    max-height: unset;
+    order: 1;
+  }
+
+  #matrix-view {
+    width: 70% !important;
+    order: 2;
+    max-height: calc(100vh - 160px);
+  }
+
+  #controls {
+    order: 3;
+  }
+}

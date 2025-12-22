@@ -8,6 +8,17 @@ const CONFIG = {
   margin: { top: 60, right: 20, bottom: 20, left: 20 }
 };
 
+// Detect mobile device
+const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+
+// Adjust config for mobile
+if (isMobile || window.innerWidth < 768) {
+  CONFIG.clockRadius = 20;
+  CONFIG.cellSize = 60;
+  CONFIG.margin = { top: 50, right: 10, bottom: 10, left: 10 };
+}
+
 // Parse tokens
 const tokens = CONFIG.sentence.split(' ');
 const numClocks = CONFIG.dimensions / 2; // 8 clocks per row
@@ -119,40 +130,81 @@ clockData.forEach(d => {
 // Tooltip setup
 const tooltip = d3.select('.tooltip');
 
-clocks.on('mouseenter', function(event, d) {
-  const angle = d.tokenIdx * d.frequency; // Use token's actual position
-  const degrees = ((angle * 180 / Math.PI) % 360).toFixed(1);
-  const rotations = Math.floor(angle / (2 * Math.PI));
-  
-  tooltip.html(`
-    <div class="tooltip-row">
-      <span class="tooltip-label">Word:</span>
-      <span class="tooltip-value">${d.token}</span>
-    </div>
-    <div class="tooltip-row">
-      <span class="tooltip-label">Position:</span>
-      <span class="tooltip-value">${d.tokenIdx}</span>
-    </div>
-    <div class="tooltip-row">
-      <span class="tooltip-label">Frequency:</span>
-      <span class="tooltip-value">${d.frequency.toFixed(4)}</span>
-    </div>
-    <div class="tooltip-row">
-      <span class="tooltip-label">Rotations:</span>
-      <span class="tooltip-value">${rotations}</span>
-    </div>
-    <div class="tooltip-row">
-      <span class="tooltip-label">Current Angle:</span>
-      <span class="tooltip-value">${degrees}°</span>
-    </div>
-  `)
-    .style('left', (event.pageX + 15) + 'px')
-    .style('top', (event.pageY + 15) + 'px')
-    .classed('visible', true);
-})
-.on('mouseleave', function() {
-  tooltip.classed('visible', false);
-});
+// Enhanced tooltip for touch devices
+if (isTouchDevice) {
+  clocks.on('touchstart', function(event, d) {
+    event.preventDefault();
+    const angle = d.tokenIdx * d.frequency;
+    const degrees = ((angle * 180 / Math.PI) % 360).toFixed(1);
+    const rotations = Math.floor(angle / (2 * Math.PI));
+    
+    tooltip.html(`
+      <div class="tooltip-row">
+        <span class="tooltip-label">Word:</span>
+        <span class="tooltip-value">${d.token}</span>
+      </div>
+      <div class="tooltip-row">
+        <span class="tooltip-label">Position:</span>
+        <span class="tooltip-value">${d.tokenIdx}</span>
+      </div>
+      <div class="tooltip-row">
+        <span class="tooltip-label">Frequency:</span>
+        <span class="tooltip-value">${d.frequency.toFixed(4)}</span>
+      </div>
+      <div class="tooltip-row">
+        <span class="tooltip-label">Rotations:</span>
+        <span class="tooltip-value">${rotations}</span>
+      </div>
+      <div class="tooltip-row">
+        <span class="tooltip-label">Current Angle:</span>
+        <span class="tooltip-value">${degrees}°</span>
+      </div>
+    `)
+      .style('left', (event.touches[0].pageX + 15) + 'px')
+      .style('top', (event.touches[0].pageY + 15) + 'px')
+      .classed('visible', true);
+    
+    // Auto-hide tooltip after 3 seconds on touch
+    setTimeout(() => {
+      tooltip.classed('visible', false);
+    }, 3000);
+  });
+} else {
+  clocks.on('mouseenter', function(event, d) {
+    const angle = d.tokenIdx * d.frequency;
+    const degrees = ((angle * 180 / Math.PI) % 360).toFixed(1);
+    const rotations = Math.floor(angle / (2 * Math.PI));
+    
+    tooltip.html(`
+      <div class="tooltip-row">
+        <span class="tooltip-label">Word:</span>
+        <span class="tooltip-value">${d.token}</span>
+      </div>
+      <div class="tooltip-row">
+        <span class="tooltip-label">Position:</span>
+        <span class="tooltip-value">${d.tokenIdx}</span>
+      </div>
+      <div class="tooltip-row">
+        <span class="tooltip-label">Frequency:</span>
+        <span class="tooltip-value">${d.frequency.toFixed(4)}</span>
+      </div>
+      <div class="tooltip-row">
+        <span class="tooltip-label">Rotations:</span>
+        <span class="tooltip-value">${rotations}</span>
+      </div>
+      <div class="tooltip-row">
+        <span class="tooltip-label">Current Angle:</span>
+        <span class="tooltip-value">${degrees}°</span>
+      </div>
+    `)
+      .style('left', (event.pageX + 15) + 'px')
+      .style('top', (event.pageY + 15) + 'px')
+      .classed('visible', true);
+  })
+  .on('mouseleave', function() {
+    tooltip.classed('visible', false);
+  });
+}
 
 // Update function
 function updateVisualization(newPosition) {
@@ -235,3 +287,62 @@ slider.on('input', function() {
 
 // Initialize
 updateVisualization(0);
+
+// Handle window resize for responsive adjustments
+let resizeTimer;
+window.addEventListener('resize', function() {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(function() {
+    // Adjust clock sizes on resize
+    const newWidth = window.innerWidth;
+    if (newWidth < 768 && CONFIG.cellSize !== 60) {
+      location.reload(); // Simple reload for major layout changes
+    } else if (newWidth >= 768 && CONFIG.cellSize !== 80) {
+      location.reload();
+    }
+  }, 250);
+});
+
+// Prevent zoom on double-tap for iOS
+let lastTouchEnd = 0;
+document.addEventListener('touchend', function(event) {
+  const now = Date.now();
+  if (now - lastTouchEnd <= 300) {
+    event.preventDefault();
+  }
+  lastTouchEnd = now;
+}, false);
+
+// Add swipe gesture for mobile to change position
+if (isTouchDevice) {
+  let touchStartX = 0;
+  let touchEndX = 0;
+  
+  document.addEventListener('touchstart', function(event) {
+    touchStartX = event.changedTouches[0].screenX;
+  }, false);
+  
+  document.addEventListener('touchend', function(event) {
+    touchEndX = event.changedTouches[0].screenX;
+    handleSwipe();
+  }, false);
+  
+  function handleSwipe() {
+    const swipeThreshold = 50;
+    const difference = touchStartX - touchEndX;
+    
+    if (Math.abs(difference) > swipeThreshold) {
+      if (difference > 0 && currentPosition < tokens.length - 1) {
+        // Swipe left - next position
+        const newPos = currentPosition + 1;
+        d3.select('#position-slider').property('value', newPos);
+        updateVisualization(newPos);
+      } else if (difference < 0 && currentPosition > 0) {
+        // Swipe right - previous position
+        const newPos = currentPosition - 1;
+        d3.select('#position-slider').property('value', newPos);
+        updateVisualization(newPos);
+      }
+    }
+  }
+}
