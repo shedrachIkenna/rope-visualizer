@@ -3,33 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rotary Positional Embeddings - Clock Visualization</title>
+    <title>RoPE Clockwork Visualizer</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div id="header">
-        <h1>🕐 RoPE Clockwork Visualizer</h1>
-        <p>Interactive visualization of Rotary Positional Embeddings</p>
-    </div>
-
-    <div id="container">
-        <div id="sidebar">
-            <h2>Sequence Tokens</h2>
-            <div id="token-list"></div>
+    <div class="container">
+        <div class="header">
+            <h1>🕐 RoPE Clockwork Visualizer</h1>
+            <p>Interactive visualization of Rotary Positional Embeddings</p>
         </div>
-        <div id="matrix-view">
-            <svg id="matrix-svg"></svg>
-        </div>
-    </div>
 
-    <div id="controls">
-        <div class="control-wrapper">
-            <div class="control-label">
-                <h3>Position Index (m)</h3>
-                <span class="position-display">0</span>
+        <div class="dimension-headers">
+            <div class="word-spacer"></div>
+            <div class="headers-row" id="headers-row"></div>
+        </div>
+
+        <div class="token-rows" id="token-rows"></div>
+
+        <div class="controls">
+            <div class="control-row">
+                <div class="control-label">Position (m)</div>
+                <div class="slider-wrapper">
+                    <input type="range" id="position-slider" min="0" max="0" value="0" step="1">
+                </div>
+                <div class="position-value" id="position-value">0</div>
             </div>
-            <input type="range" id="position-slider" min="0" max="0" value="0" step="1">
         </div>
     </div>
 
